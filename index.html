@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form 2 ICT: Digital Safety - Mr. Katongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #ecfdf5; overflow-x: hidden; }
+        @keyframes scrollText { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrolling-container { width: 100%; overflow: hidden; background: #047857; color: white; padding: 12px 0; position: fixed; top: 0; left: 0; z-index: 50; white-space: nowrap; }
+        .scrolling-text { display: inline-block; animation: scrollText 18s linear infinite; font-weight: 800; text-transform: uppercase; }
+        .selected { border-color: #047857 !important; background-color: #d1fae5 !important; }
+        @keyframes rotateTitle { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .rotating-section { display: flex; justify-content: center; margin-top: 3rem; margin-bottom: 1.5rem; }
+        .rotating-text { display: inline-block; animation: rotateTitle 15s linear infinite; transform-origin: center; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; border-radius: 0 !important; }
+            .scrolling-container, .rotating-section { display: none !important; }
+        }
+    </style>
+</head>
+<body class="p-4 pt-24 min-h-screen flex flex-col items-center">
+    <div class="scrolling-container no-print">
+        <div class="scrolling-text">Prepared By Mr. Katongo • Form 2 ICT: Digital Safety (Online Safety) • 30-Question Assessment • Mr. Katongo</div>
+    </div>
+
+    <div class="max-w-3xl w-full">
+        <div id="reg-box" class="bg-white p-10 rounded-[40px] shadow-2xl border border-emerald-100 no-print">
+            <h2 class="text-2xl font-black text-emerald-950 mb-2 uppercase">Learner's Registration</h2>
+            <p class="text-xs font-bold text-slate-400 mb-6 uppercase tracking-widest">Form 2 • Digital Safety (Online Safety) • ECZ &amp; CBC Revision</p>
+            <input type="text" id="sName" placeholder="Enter Full Name (Required)" class="w-full p-4 mb-4 border rounded-2xl outline-none focus:ring-4 focus:ring-emerald-100 transition">
+            <input type="text" id="sId" placeholder="Enter Learner's ID Number (Optional)" class="w-full p-4 mb-6 border rounded-2xl outline-none focus:ring-4 focus:ring-emerald-100 transition">
+            <button onclick="start()" id="startB" disabled class="w-full bg-emerald-700 text-white py-5 rounded-2xl font-black opacity-30 shadow-lg uppercase tracking-widest transition-all">Start Assessment</button>
+        </div>
+
+        <div id="quiz-box" class="hidden bg-white p-10 rounded-[40px] shadow-2xl border border-emerald-100 no-print">
+            <div class="flex justify-between items-center mb-8 border-b pb-4">
+                <div class="bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100"><span id="timer" class="font-black text-emerald-700">00:00</span></div>
+                <span id="prog" class="text-xs font-black text-slate-400 uppercase tracking-widest"></span>
+            </div>
+            <h2 id="qText" class="text-2xl font-bold text-slate-800 mb-10 leading-tight"></h2>
+            <div id="opts" class="space-y-4"></div>
+            <div class="flex justify-end mt-10">
+                <button id="nextB" disabled class="bg-emerald-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg disabled:opacity-20 uppercase tracking-widest">Next Question</button>
+            </div>
+        </div>
+
+        <div id="res-box" class="hidden space-y-8">
+            <div class="bg-white p-10 rounded-[40px] shadow-2xl border-b-[12px] border-emerald-700 print-card">
+                <h2 class="text-3xl font-black text-slate-800 text-center uppercase mb-1 tracking-tight">Official ICT Report</h2>
+                <p class="text-center font-black text-emerald-700 uppercase tracking-[0.2em] text-[10px] mb-1">FORM 2 • DIGITAL SAFETY (ONLINE SAFETY)</p>
+                <p class="text-center font-black text-emerald-700 uppercase tracking-[0.2em] text-[10px] mb-8">Approved By Mr. Katongo</p>
+
+                <div class="grid grid-cols-2 gap-4 mb-8 bg-slate-50 p-6 rounded-3xl border border-emerald-100">
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Learner's Name:</p><p id="rn" class="font-black text-slate-800 text-lg"></p></div>
+                    <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Learner's ID:</p><p id="ri" class="font-black text-slate-800 text-lg"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Attempt(s):</p><p id="ra" class="font-black text-emerald-700"></p></div>
+                    <div class="mt-2"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Time Taken:</p><p id="rt" class="font-black text-slate-800"></p></div>
+                </div>
+
+                <div class="text-center py-4">
+                    <p class="text-7xl font-black text-emerald-700 mb-2"><span id="pct"></span>%</p>
+                    <p class="text-xl font-bold text-slate-700 uppercase">Score: <span id="raw"></span></p>
+                    <p id="grade" class="mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest"></p>
+                    <p id="auto-status" class="mt-4 text-[10px] font-bold text-slate-400 uppercase italic">Processing The Results...</p>
+                </div>
+
+                <div class="mt-8 p-6 bg-emerald-50 rounded-3xl border border-emerald-100 italic">
+                    <p class="text-[10px] font-black text-emerald-700 uppercase tracking-widest mb-2">Mr Katongo's Remarks:</p>
+                    <p id="remarks" class="text-slate-700 font-semibold leading-relaxed"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10 no-print">
+                    <button id="submitBtn" onclick="submitToSheets()" class="bg-orange-500 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl hover:bg-orange-600 transition-all">Manual Processing</button>
+                    <button onclick="window.print()" class="bg-emerald-700 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Download/Print PDF</button>
+                    <button onclick="restart()" class="bg-slate-800 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl">Retake Quiz</button>
+                </div>
+
+                <!-- Hidden affiliate banner (shown only after quiz finishes, hidden on retake & print) -->
+                <div id="affiliate-banner" class="hidden mt-8 p-6 bg-emerald-50 rounded-3xl border border-emerald-100 text-center no-print">
+                    <p class="text-sm font-bold text-slate-700 mb-3">
+                        For Entrepreneurial Teachers &amp; Business Owners: Promoting a school, tutoring service or shop online?
+                    </p>
+                    <a href="https://getstartedtiktok.partnerlinks.io/egmrswqbskhx"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-block bg-slate-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-800 transition-all">
+                        Get Started with TikTok Ads
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white p-10 rounded-[40px] shadow-xl border border-emerald-100 print-card">
+                <h3 class="text-xl font-black text-slate-800 mb-8 border-b pb-4">Performance Review</h3>
+                <div id="revList" class="space-y-6"></div>
+                <div class="mt-12 pt-8 border-t text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">ICT • Prepared by Mr. Katongo</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rotating-section no-print">
+        <div class="rotating-text bg-white px-10 py-5 rounded-full shadow-lg border-2 border-emerald-100 font-black text-emerald-700 uppercase text-xs tracking-widest">Prepared By Mr. Katongo</div>
+    </footer>
+    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6 no-print">&copy; <span id="copyYear">2026</span> Prepared By Mr. Katongo</p>
+
+    <script>
+        const data = [
+            {
+                question: "What is Digital Safety (Online Safety)?",
+                correctText: "Practices and measures taken to protect users, devices and personal information online",
+                rationale: "Digital safety shields people and devices from cyberbullying, fraud, identity theft and malware.",
+                answerOptions: [
+                    { text: "Practices and measures taken to protect users, devices and personal information online", isCorrect: true },
+                    { text: "Using public Wi-Fi without any passwords or logouts", isCorrect: false },
+                    { text: "Sharing bank details in open social media comments", isCorrect: false },
+                    { text: "Disabling all privacy settings on every app", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of the following is a reason why digital safety is important?",
+                correctText: "It protects personal information and prevents online scams and fraud",
+                rationale: "Safe habits reduce cyberbullying, protect against viruses and promote ethical tech use.",
+                answerOptions: [
+                    { text: "It protects personal information and prevents online scams and fraud", isCorrect: true },
+                    { text: "It eliminates the need for school rules", isCorrect: false },
+                    { text: "It makes spam emails load faster", isCorrect: false },
+                    { text: "It replaces physical keyboards with paper", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is cyberbullying?",
+                correctText: "Using digital devices or online platforms to harass, threaten or embarrass someone",
+                rationale: "Examples include sending hurtful messages, posting embarrassing photos or spreading false information.",
+                answerOptions: [
+                    { text: "Using digital devices or online platforms to harass, threaten or embarrass someone", isCorrect: true },
+                    { text: "Installing antivirus software on a lab computer", isCorrect: false },
+                    { text: "Saving a draft document to a folder", isCorrect: false },
+                    { text: "Logging out of a shared computer after class", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of the following is an example of cyberbullying?",
+                correctText: "Posting embarrassing photos or comments about another person online",
+                rationale: "Harmful posts and targeted harassment are classic forms of cyberbullying.",
+                answerOptions: [
+                    { text: "Posting embarrassing photos or comments about another person online", isCorrect: true },
+                    { text: "Checking spelling before sending a homework email", isCorrect: false },
+                    { text: "Using a strong password with symbols", isCorrect: false },
+                    { text: "Reporting a suspicious link to a teacher", isCorrect: false }
+                ]
+            },
+            {
+                question: "What do online scams and fraud aim to do?",
+                correctText: "Trick users into giving away personal information or money",
+                rationale: "Fake prize messages, fake job offers and fraudulent shopping sites are common scams.",
+                answerOptions: [
+                    { text: "Trick users into giving away personal information or money", isCorrect: true },
+                    { text: "Organize school timetables automatically", isCorrect: false },
+                    { text: "Clean dust off a monitor screen", isCorrect: false },
+                    { text: "Back up textbooks into a library shelf", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of these is a common example of an online scam?",
+                correctText: "A fake prize message or fraudulent online shopping site",
+                rationale: "Scammers use unrealistic rewards or imitation stores to steal funds or credentials.",
+                answerOptions: [
+                    { text: "A fake prize message or fraudulent online shopping site", isCorrect: true },
+                    { text: "An official school noticeboard announcement", isCorrect: false },
+                    { text: "A private account with two-step checks", isCorrect: false },
+                    { text: "A textbook revision exercise", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is identity theft?",
+                correctText: "Stealing someone's personal information and pretending to be them online",
+                rationale: "Attackers may misuse your name, address, passwords or bank details.",
+                answerOptions: [
+                    { text: "Stealing someone's personal information and pretending to be them online", isCorrect: true },
+                    { text: "Renaming a folder on your desktop", isCorrect: false },
+                    { text: "Taking a screenshot of your own timetable", isCorrect: false },
+                    { text: "Closing an unused browser tab", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of the following is an example of identity theft online?",
+                correctText: "Someone using your personal information to access your bank account",
+                rationale: "Unauthorized financial or account impersonation is a direct harm of identity theft.",
+                answerOptions: [
+                    { text: "Someone using your personal information to access your bank account", isCorrect: true },
+                    { text: "Asking a teacher to explain a science question", isCorrect: false },
+                    { text: "Changing a desktop wallpaper", isCorrect: false },
+                    { text: "Printing a PDF report for class", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is malware?",
+                correctText: "Harmful software such as viruses, worms and spyware that damages devices or steals data",
+                rationale: "Malware threatens system integrity and confidentiality.",
+                answerOptions: [
+                    { text: "Harmful software such as viruses, worms and spyware that damages devices or steals data", isCorrect: true },
+                    { text: "A set of polite greetings in an email", isCorrect: false },
+                    { text: "A privacy setting on a social profile", isCorrect: false },
+                    { text: "A printed copy of a syllabus", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is personal information?",
+                correctText: "Any data that can be used to identify a person, such as name, address or phone number",
+                rationale: "Email addresses and school names can also help identify an individual.",
+                answerOptions: [
+                    { text: "Any data that can be used to identify a person, such as name, address or phone number", isCorrect: true },
+                    { text: "Public weather forecasts for the week", isCorrect: false },
+                    { text: "The spelling of the word 'Internet'", isCorrect: false },
+                    { text: "A generic calculator formula", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of the following is a way to protect personal information online?",
+                correctText: "Do not share personal details publicly and use privacy settings on social media",
+                rationale: "Limiting audience visibility and communicating only with trusted people lowers exposure.",
+                answerOptions: [
+                    { text: "Do not share personal details publicly and use privacy settings on social media", isCorrect: true },
+                    { text: "Post your home address and phone number on public forums", isCorrect: false },
+                    { text: "Accept friend requests from every stranger", isCorrect: false },
+                    { text: "Write your password on a shared lab desk", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is a password?",
+                correctText: "A secret word or set of characters used to access an account",
+                rationale: "Passwords authenticate authorized users.",
+                answerOptions: [
+                    { text: "A secret word or set of characters used to access an account", isCorrect: true },
+                    { text: "A folder that holds deleted emails", isCorrect: false },
+                    { text: "A browser button that reloads a page", isCorrect: false },
+                    { text: "A cable used to charge a phone", isCorrect: false }
+                ]
+            },
+            {
+                question: "Why should passwords be strong?",
+                correctText: "To prevent unauthorized access to accounts",
+                rationale: "Weak passwords are much easier to guess or crack.",
+                answerOptions: [
+                    { text: "To prevent unauthorized access to accounts", isCorrect: true },
+                    { text: "To make the screen display larger fonts", isCorrect: false },
+                    { text: "To stop the battery from draining completely", isCorrect: false },
+                    { text: "To turn spam emails into attachments", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which rule helps create a strong password?",
+                correctText: "Use letters, numbers and symbols and avoid your name or date of birth",
+                rationale: "Changing passwords regularly and keeping them secret also strengthens security.",
+                answerOptions: [
+                    { text: "Use letters, numbers and symbols and avoid your name or date of birth", isCorrect: true },
+                    { text: "Use your birthday followed by '123'", isCorrect: false },
+                    { text: "Share the same password with classmates", isCorrect: false },
+                    { text: "Never change a password for ten years", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which safety rule applies to using social media?",
+                correctText: "Keep accounts private and accept friend requests only from known people",
+                rationale: "Thinking before posting and reporting inappropriate content keep communities safer.",
+                answerOptions: [
+                    { text: "Keep accounts private and accept friend requests only from known people", isCorrect: true },
+                    { text: "Upload private ID cards to public stories", isCorrect: false },
+                    { text: "Ignore harassment and never report accounts", isCorrect: false },
+                    { text: "Share login codes in group chats", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which tip is part of safe Internet browsing?",
+                correctText: "Visit trusted websites only and avoid clicking unknown links",
+                rationale: "Avoid downloading from suspicious sites and log out of shared computers.",
+                answerOptions: [
+                    { text: "Visit trusted websites only and avoid clicking unknown links", isCorrect: true },
+                    { text: "Click every pop-up reward banner", isCorrect: false },
+                    { text: "Leave accounts signed in on public PCs", isCorrect: false },
+                    { text: "Download cracked installers from unknown blogs", isCorrect: false }
+                ]
+            },
+            {
+                question: "What should you do if you receive a suspicious email?",
+                correctText: "Do not open it, do not click links and report it",
+                rationale: "Avoid downloading unknown attachments and do not reply to spam emails.",
+                answerOptions: [
+                    { text: "Do not open it, do not click links and report it", isCorrect: true },
+                    { text: "Reply with your password to ask who sent it", isCorrect: false },
+                    { text: "Open every attachment to see if it is safe", isCorrect: false },
+                    { text: "Forward it to your whole contact list", isCorrect: false }
+                ]
+            },
+            {
+                question: "How do spam emails differ from regular emails?",
+                correctText: "Spam emails are unwanted or suspicious messages; regular emails are legitimate messages from known senders",
+                rationale: "Recognizing unsolicited bulk messages prevents phishing and fraud.",
+                answerOptions: [
+                    { text: "Spam emails are unwanted or suspicious messages; regular emails are legitimate messages from known senders", isCorrect: true },
+                    { text: "Regular emails never contain text or attachments", isCorrect: false },
+                    { text: "Spam emails are always sent by school headteachers", isCorrect: false },
+                    { text: "There is no difference between them", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which rule supports safe online communication?",
+                correctText: "Be respectful and polite, do not share personal information and do not meet strangers in real life",
+                rationale: "Inform a trusted adult if anything online feels unsafe.",
+                answerOptions: [
+                    { text: "Be respectful and polite, do not share personal information and do not meet strangers in real life", isCorrect: true },
+                    { text: "Arrange to meet anonymous online contacts alone", isCorrect: false },
+                    { text: "Send home locations to unknown accounts", isCorrect: false },
+                    { text: "Use abusive language when disagreeing", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is the first step when an online problem occurs?",
+                correctText: "Stop communicating with the offender",
+                rationale: "Cutting off contact limits further harm before escalating.",
+                answerOptions: [
+                    { text: "Stop communicating with the offender", isCorrect: true },
+                    { text: "Delete all evidence before anyone sees it", isCorrect: false },
+                    { text: "Share your password to resolve the argument", isCorrect: false },
+                    { text: "Post a revenge message publicly", isCorrect: false }
+                ]
+            },
+            {
+                question: "Why should you save evidence such as messages or screenshots during an online problem?",
+                correctText: "To support reporting the issue to a trusted adult, teacher, parent or platform tool",
+                rationale: "Preserved records help moderators and guardians take proper action.",
+                answerOptions: [
+                    { text: "To support reporting the issue to a trusted adult, teacher, parent or platform tool", isCorrect: true },
+                    { text: "To sell the screenshots on auction sites", isCorrect: false },
+                    { text: "To lower your phone's storage capacity", isCorrect: false },
+                    { text: "To bypass two-step verification", isCorrect: false }
+                ]
+            },
+            {
+                question: "Why is it important to report online problems?",
+                correctText: "To prevent harm to yourself or others and to stop the offender",
+                rationale: "Reporting protects classmates and helps platforms block abusive accounts.",
+                answerOptions: [
+                    { text: "To prevent harm to yourself or others and to stop the offender", isCorrect: true },
+                    { text: "To earn extra data bundles automatically", isCorrect: false },
+                    { text: "To disable antivirus scans", isCorrect: false },
+                    { text: "To avoid doing homework", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is a digital footprint?",
+                correctText: "The record of online activities a person leaves behind",
+                rationale: "Posts, comments and shared photos form your digital footprint.",
+                answerOptions: [
+                    { text: "The record of online activities a person leaves behind", isCorrect: true },
+                    { text: "A fingerprint lock on a classroom door", isCorrect: false },
+                    { text: "A printer cartridge warning light", isCorrect: false },
+                    { text: "An offline calculator memory", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of the following is an example of content in a digital footprint?",
+                correctText: "Social media posts, comments on websites and photos shared online",
+                rationale: "Everything you publish or interact with can leave a trace.",
+                answerOptions: [
+                    { text: "Social media posts, comments on websites and photos shared online", isCorrect: true },
+                    { text: "A handwritten note kept in your pocket", isCorrect: false },
+                    { text: "A spoken conversation with no recording", isCorrect: false },
+                    { text: "A blank sheet of paper", isCorrect: false }
+                ]
+            },
+            {
+                question: "Why is managing your digital footprint important?",
+                correctText: "Online actions can be permanent and future schools or employers may see them",
+                rationale: "Posting responsibly protects your reputation over time.",
+                answerOptions: [
+                    { text: "Online actions can be permanent and future schools or employers may see them", isCorrect: true },
+                    { text: "Deleted posts never leave screenshots or copies", isCorrect: false },
+                    { text: "Digital footprints disappear every hour", isCorrect: false },
+                    { text: "Only strangers can view your history", isCorrect: false }
+                ]
+            },
+            {
+                question: "What is one way to manage your digital footprint responsibly?",
+                correctText: "Post content responsibly and think before sharing online",
+                rationale: "Careful choices before publishing prevent long-term regret.",
+                answerOptions: [
+                    { text: "Post content responsibly and think before sharing online", isCorrect: true },
+                    { text: "Share every private photo in public groups", isCorrect: false },
+                    { text: "Impersonate classmates on forums", isCorrect: false },
+                    { text: "Ignore all app privacy controls", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which behaviour shows responsible use of technology?",
+                correctText: "Using tech for learning, respecting others and following school ICT rules",
+                rationale: "Responsible digital citizenship combines ethics with community rules.",
+                answerOptions: [
+                    { text: "Using tech for learning, respecting others and following school ICT rules", isCorrect: true },
+                    { text: "Spreading false rumours in class chats", isCorrect: false },
+                    { text: "Downloading harmful files onto lab PCs", isCorrect: false },
+                    { text: "Harassing peers anonymously", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which of these is a method to protect a device from malware?",
+                correctText: "Install and keep antivirus software updated",
+                rationale: "Antivirus tools help detect and block known malicious software.",
+                answerOptions: [
+                    { text: "Install and keep antivirus software updated", isCorrect: true },
+                    { text: "Plug in unknown USB drives without scanning", isCorrect: false },
+                    { text: "Turn off security alerts permanently", isCorrect: false },
+                    { text: "Open spam attachments to test them", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which advantage comes from practicing digital safety?",
+                correctText: "Protection from online harm, a safer learning environment and greater confidence",
+                rationale: "It also lowers the risk of cybercrime.",
+                answerOptions: [
+                    { text: "Protection from online harm, a safer learning environment and greater confidence", isCorrect: true },
+                    { text: "Higher exposure to identity theft", isCorrect: false },
+                    { text: "More unwanted pop-up scams", isCorrect: false },
+                    { text: "Loss of account control", isCorrect: false }
+                ]
+            },
+            {
+                question: "Which statement best summarizes Digital Safety for Form 2 learners?",
+                correctText: "Following safety rules, protecting personal data and acting responsibly online",
+                rationale: "Safe and ethical habits let learners enjoy technology without unnecessary risk.",
+                answerOptions: [
+                    { text: "Following safety rules, protecting personal data and acting responsibly online", isCorrect: true },
+                    { text: "Avoiding all educational websites permanently", isCorrect: false },
+                    { text: "Sharing passwords so friends can log in", isCorrect: false },
+                    { text: "Ignoring suspicious messages and links", isCorrect: false }
+                ]
+            }
+        ];
+
+        const currentYear = new Date().getFullYear();
+        document.getElementById('copyYear').innerText = currentYear > 2026 ? `2026–${currentYear}` : '2026';
+
+        let cur = 0, score = 0, history = [], t = 0, tInt, attempts = 0;
+        const iN = document.getElementById('sName'), iI = document.getElementById('sId'), sB = document.getElementById('startB');
+
+        const validate = () => {
+            sB.disabled = !(iN.value.trim().length > 0);
+            sB.style.opacity = sB.disabled ? '0.3' : '1';
+        };
+        iN.oninput = validate;
+
+        function start() {
+            attempts++;
+            document.getElementById('reg-box').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            startTimer();
+            show();
+        }
+
+        function startTimer() {
+            t = 0;
+            clearInterval(tInt);
+            tInt = setInterval(() => {
+                t++;
+                const m = Math.floor(t / 60).toString().padStart(2, '0');
+                const s = (t % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function show() {
+            const q = data[cur];
+            document.getElementById('nextB').disabled = true;
+            document.getElementById('prog').innerText = `Progress: ${cur + 1} / ${data.length}`;
+            document.getElementById('qText').innerText = q.question;
+            const oD = document.getElementById('opts');
+            oD.innerHTML = '';
+
+            [...q.answerOptions].sort(() => Math.random() - 0.5).forEach(o => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-5 border-2 border-slate-100 rounded-3xl font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-slate-50";
+                b.innerText = o.text;
+                b.onclick = () => {
+                    Array.from(oD.children).forEach(c => c.classList.remove('selected'));
+                    b.classList.add('selected');
+                    b.dataset.c = o.isCorrect;
+                    b.dataset.t = o.text;
+                    document.getElementById('nextB').disabled = false;
+                };
+                oD.appendChild(b);
+            });
+        }
+
+        document.getElementById('nextB').onclick = () => {
+            const sel = document.querySelector('.selected');
+            const isC = sel.dataset.c === "true";
+            if (isC) score++;
+            history.push({ q: data[cur].question, u: sel.dataset.t, c: data[cur].correctText, r: data[cur].rationale, isC });
+            cur++;
+            if (cur < data.length) show(); else finish();
+        };
+
+        function finish() {
+            clearInterval(tInt);
+            document.getElementById('quiz-box').classList.add('hidden');
+            document.getElementById('res-box').classList.remove('hidden');
+            document.getElementById('affiliate-banner').classList.remove('hidden');
+
+            const p = Math.round((score / data.length) * 100);
+            const name = iN.value.trim();
+
+            let remText = "";
+            if (p === 100) remText = `Outstanding, ${name}! You have mastered digital safety, privacy and responsible online habits.`;
+            else if (p >= 80) remText = `Great work, ${name}. You clearly recognize online risks, strong passwords and reporting steps.`;
+            else if (p >= 50) remText = `Good effort, ${name}. You passed—review the rationales below to strengthen your online safety habits.`;
+            else remText = `${name}, revise the Form 2 Digital Safety notes below and retake the quiz.`;
+
+            document.getElementById('pct').innerText = p;
+            document.getElementById('raw').innerText = `${score} / ${data.length}`;
+            document.getElementById('rn').innerText = name;
+            document.getElementById('ri').innerText = iI.value.trim() || "Not Provided";
+            document.getElementById('ra').innerText = attempts;
+            document.getElementById('rt').innerText = document.getElementById('timer').innerText;
+            document.getElementById('remarks').innerText = remText;
+
+            const g = document.getElementById('grade');
+            g.innerText = p >= 50 ? "STATUS: PASSED" : "STATUS: NEEDS REVIEW";
+            g.className = `mt-6 inline-block px-8 py-2 rounded-full font-black text-sm uppercase tracking-widest ${p >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+
+            const list = document.getElementById('revList');
+            list.innerHTML = '';
+            history.forEach((h, i) => {
+                const d = document.createElement('div');
+                d.className = `p-8 rounded-[40px] shadow-xl border-l-[10px] print-card ${h.isC ? 'border-green-500 bg-green-50/40' : 'border-red-500 bg-red-50/40'}`;
+                d.innerHTML = `
+                    <p class="font-black text-lg text-slate-800">${i + 1}. ${h.q}</p>
+                    <div class="mt-4 space-y-2">
+                        <p class="text-sm"><b>${name}'s Choice:</b> ${h.u} ${h.isC ? '✅' : '❌'}</p>
+                        ${!h.isC ? `<p class="text-sm text-green-700"><b>Mr Katongo's Correct Answer:</b> ${h.c}</p>` : ''}
+                    </div>
+                    <div class="mt-6 p-4 bg-emerald-50/70 rounded-2xl border border-emerald-100 text-xs italic text-slate-600">
+                        <b class="text-emerald-700 uppercase tracking-widest block mb-1">Mr. Katongo's Rationale:</b> ${h.r}
+                    </div>`;
+                list.appendChild(d);
+            });
+
+            // AUTOMATIC SUBMISSION TO GOOGLE SHEETS
+            submitToSheets(true);
+        }
+
+        function submitToSheets(isAuto = false) {
+            const btn = document.getElementById('submitBtn');
+            const statusEl = document.getElementById('auto-status');
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbzgT05HBRdUdtZNJMrbs6674BaAqC3NTOpdEIhDJGEQYQb871YIooRED5BwyU4ce-Jl/exec';
+
+            if (!isAuto) {
+                btn.innerText = "Processing...";
+                btn.disabled = true;
+            }
+
+            const payload = {
+                name: iN.value.trim(),
+                sid: iI.value.trim() || "N/A",
+                pct: Math.round((score / data.length) * 100),
+                duration: document.getElementById('timer').innerText,
+                subject: "Form 2 ICT - Digital Safety"
+            };
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                if (isAuto) {
+                    statusEl.innerText = "Results auto-processed successfully ✅";
+                    statusEl.className = "mt-4 text-[10px] font-bold text-green-600 uppercase italic";
+                }
+                btn.innerText = "Processed ✅";
+                btn.classList.replace('bg-orange-500', 'bg-green-600');
+                btn.disabled = true;
+            }).catch(error => {
+                console.error("Error:", error);
+                if (isAuto) {
+                    statusEl.innerText = "Auto-processing failed. Please use manual button.";
+                    statusEl.className = "mt-4 text-[10px] font-bold text-red-500 uppercase italic";
+                } else {
+                    btn.innerText = "Retry Submit";
+                    btn.disabled = false;
+                    alert("Processing failed. Check your connection.");
+                }
+            });
+        }
+
+        function restart() {
+            attempts++;
+            cur = 0;
+            score = 0;
+            history = [];
+            t = 0;
+
+            document.getElementById('timer').innerText = "00:00";
+            document.getElementById('auto-status').innerText = "Attempting automatic processing...";
+            document.getElementById('auto-status').className = "mt-4 text-[10px] font-bold text-slate-400 uppercase italic";
+            document.getElementById('submitBtn').innerText = "Manual Processing";
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').className = "bg-orange-500 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl hover:bg-orange-600 transition-all";
+
+            // Hide the results box and affiliate banner for the new attempt
+            document.getElementById('res-box').classList.add('hidden');
+            document.getElementById('affiliate-banner').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+
+            startTimer();
+            show();
+        }
+    </script>
+</body>
+</html>
